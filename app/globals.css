@@ -1,26 +1,500 @@
-@import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap');
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --color-ocean-surface: #0a8a9e;
+  --color-ocean-deep: #010508;
+  --overlay-text: rgba(255, 255, 255, 0.9);
+  --overlay-text-dim: rgba(255, 255, 255, 0.5);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  overflow-x: hidden;
+  scroll-behavior: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+}
+
+html::-webkit-scrollbar {
+  width: 4px;
+}
+
+html::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-primary);
+  background: var(--color-ocean-deep);
+  color: var(--overlay-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==============================
+   Scroll Container
+   ============================== */
+#scroll-container {
+  position: relative;
+  width: 100%;
+  height: 6000vh; /* Extremely long scroll for slow, majestic pacing */
+}
+
+/* ==============================
+   Canvas Wrapper — fixed fullscreen
+   ============================== */
+.canvas-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+}
+
+/* ==============================
+   HTML Overlay
+   ============================== */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.subtitle-overlay {
+  position: fixed;
+  bottom: 10vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90vw;
+  max-width: 800px;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.overlay-text {
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+}
+
+.overlay-text.title {
+  font-size: clamp(0.75rem, 1.2vw, 1rem);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 0.3em;
+}
+
+.overlay-text.subtitle {
+  font-size: clamp(0.9rem, 1.5vw, 1.2rem);
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 300;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+}
+
+.overlay-text.depth-label {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  color: var(--overlay-text-dim);
+  text-align: left;
+}
+
+.overlay-text.hidden {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.overlay-text.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Scroll indicator */
+.scroll-indicator {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  transition: opacity 1s ease;
+}
+
+.scroll-indicator.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scroll-indicator .arrow {
+  width: 20px;
+  height: 20px;
+  border-right: 2px solid rgba(255, 255, 255, 0.5);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.5);
+  transform: rotate(45deg);
+  animation: scrollBounce 2s ease-in-out infinite;
+}
+
+.scroll-indicator .label {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+@keyframes scrollBounce {
+  0%, 100% { transform: rotate(45deg) translateY(0); }
+  50% { transform: rotate(45deg) translateY(6px); }
+}
+
+/* ==============================
+   Credits (Scene 7)
+   ============================== */
+.credits-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.credits-container .depth-reached {
+  font-size: clamp(0.7rem, 1.2vw, 0.85rem);
+  letter-spacing: 0.25em;
+  color: rgba(255, 180, 100, 0.7);
+  font-weight: 300;
+}
+
+.credits-container .project-name {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  background: linear-gradient(135deg, #4dd0e1, #80deea, #b2ebf2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.credits-container .team-info {
+  font-size: clamp(0.75rem, 1.3vw, 0.95rem);
+  color: rgba(255, 255, 255, 0.45);
+  letter-spacing: 0.15em;
+  font-weight: 300;
+}
+
+/* ==============================
+   Preloader
+   ============================== */
+.preloader-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 100;
+  pointer-events: auto; /* Catch clicks */
+  transition: opacity 1s ease;
+}
+
+.preloader-container.started {
+  pointer-events: none;
+  opacity: 0;
+}
+
+/* Preloader Content Wrapper */
+.preloader-content {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 102; /* Above panels */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  transition: opacity 0.5s ease;
+}
+
+.preloader-content.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Title and UI Elements */
+.preloader-content .title {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  text-shadow: 0 0 20px rgba(77, 208, 225, 0.5);
+  margin-bottom: 2rem;
+}
+
+.preloader-content .progress-bar {
+  width: clamp(200px, 30vw, 400px);
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 1px;
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+
+.preloader-content .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4dd0e1, #80deea);
+  border-radius: 1px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 10px #4dd0e1;
+}
+
+.preloader-content .progress-fill.pulsing {
+  animation: pulseWidth 2s infinite alternate ease-in-out;
+}
+
+@keyframes pulseWidth {
+  0% { width: 10%; opacity: 0.5; }
+  100% { width: 90%; opacity: 1; }
+}
+
+/* Status Text with typewriter effect */
+.preloader-content .status {
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  color: rgba(255, 255, 255, 0.5);
+  text-transform: uppercase;
+  font-family: monospace;
+  min-height: 20px;
+  text-align: center;
+}
+
+.status.system-ready {
+  color: #4dd0e1;
+  text-shadow: 0 0 10px rgba(77, 208, 225, 0.5);
+}
+
+/* Sonar Animation */
+.sonar-wrapper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 300px;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.sonar-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px solid rgba(77, 208, 225, 0.3);
+  opacity: 0;
+  animation: sonarPulse 4s infinite linear;
+}
+
+.sonar-ring.ring-1 { animation-delay: 0s; }
+.sonar-ring.ring-2 { animation-delay: 1.33s; }
+.sonar-ring.ring-3 { animation-delay: 2.66s; }
+
+@keyframes sonarPulse {
+  0% { width: 0; height: 0; opacity: 0.8; }
+  100% { width: 100%; height: 100%; opacity: 0; }
+}
+
+/* Commence Dive Button */
+.start-dive-btn {
+  margin-top: 2rem;
+  padding: 1rem 3rem;
+  background: rgba(1, 5, 8, 0.8);
+  border: 1px solid rgba(77, 208, 225, 0.4);
+  color: #4dd0e1;
+  font-size: 1rem;
+  letter-spacing: 0.4em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  font-family: var(--font-primary);
+  z-index: 10;
+}
+
+.start-dive-btn:hover {
+  background: rgba(77, 208, 225, 0.1);
+  border-color: #4dd0e1;
+  box-shadow: 0 0 20px rgba(77, 208, 225, 0.2);
+  text-shadow: 0 0 5px #4dd0e1;
+}
+
+.start-dive-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(77, 208, 225, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.start-dive-btn:hover::after {
+  left: 100%;
+}
+
+/* ==============================
+   Depth gauge (persistent UI)
+   ============================== */
+.depth-gauge {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  pointer-events: none;
+}
+
+.depth-gauge .track {
+  width: 2px;
+  height: clamp(80px, 15vh, 150px);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 1px;
+  position: relative;
+}
+
+.depth-gauge .fill {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  background: linear-gradient(180deg, #4dd0e1, #0a8a9e);
+  border-radius: 1px;
+  transition: height 0.3s ease;
+}
+
+.depth-gauge .label {
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: rgba(255, 255, 255, 0.3);
+  writing-mode: vertical-lr;
+  text-orientation: mixed;
+  transform: rotate(180deg);
+  margin-top: 0.5rem;
+}
+
+/* ==============================
+   Blackout / Signal Lost Ending
+   ============================== */
+.blackout-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #000;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4rem;
+  pointer-events: auto;
+}
+
+.terminal-glitch {
+  font-family: 'Courier New', Courier, monospace;
+  color: #ff3333;
+  text-align: center;
+  font-size: clamp(1rem, 2.5vw, 1.5rem);
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  line-height: 2;
+  text-shadow: 0 0 10px rgba(255, 0, 0, 0.8), 2px 2px 0px rgba(0, 0, 255, 0.5);
+  animation: glitchText 0.1s infinite;
+}
+
+.terminal-glitch p.blinking {
+  animation: blink 1s step-end infinite;
+  margin-top: 2rem;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+@keyframes glitchText {
+  0% { transform: translate(0); }
+  20% { transform: translate(-2px, 1px); }
+  40% { transform: translate(-1px, -1px); }
+  60% { transform: translate(2px, 1px); }
+  80% { transform: translate(1px, -2px); }
+  100% { transform: translate(0); }
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.reboot-btn {
+  padding: 1rem 3rem;
+  background: transparent;
+  border: 1px solid #ff3333;
+  color: #ff3333;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  opacity: 0;
+  animation: fadeIn 2s ease forwards;
+  animation-delay: 3s; /* Wait 3 seconds before allowing reboot */
+}
+
+.reboot-btn:hover {
+  background: rgba(255, 51, 51, 0.2);
+  box-shadow: 0 0 15px rgba(255, 51, 51, 0.5);
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
 }
