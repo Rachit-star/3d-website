@@ -42,10 +42,15 @@ export default function Preloader({ loaded }: PreloaderProps) {
   useEffect(() => {
     if (!started) {
       document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
+      document.documentElement.style.overflow = '';
     }
-    return () => { document.body.style.overflow = ''; };
+    return () => { 
+      document.body.style.overflow = ''; 
+      document.documentElement.style.overflow = '';
+    };
   }, [started]);
 
   return (
